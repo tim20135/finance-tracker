@@ -1,0 +1,83 @@
+import sqlite3
+from database import get_connection
+from datetime import date as Date
+
+def add_transaction(value, transaction_type, category_id, description, date):
+    db=get_connection()
+
+    try:
+        db.execute("""
+        INSERT INTO transactions(
+        amount,type,category_id,description,transaction_date
+        )
+        VALUES(?,?,?,?,?)
+
+        """,(value, transaction_type, category_id, description, date))
+        db.commit()
+
+    except sqlite3.Error:
+        db.rollback()
+        raise
+    finally:
+        db.close()
+
+def get_transactions():
+    db=get_connection()
+
+    try:
+        cursor=db.execute("""
+        SELECT * 
+        FROM transactions
+        """)
+
+        transactions = cursor.fetchall()
+
+        return transactions
+
+    except sqlite3.Error:
+        raise
+    finally:
+        db.close()
+
+def delete_transaction(id_num):
+    db=get_connection()
+
+    try:
+        cursor=db.execute("""
+        DELETE
+        FROM transactions
+        WHERE id = (?)
+        VALUES (?)
+        """,(id_num,))
+
+        db.commit()
+
+        if cursor.rowcount ==1:
+                return True
+        else:
+                return False
+        
+    except sqlite3.Error:
+            db.rollback()
+            raise
+    finally:
+         db.close()
+
+def check_amount(amount):
+     if type(amount)==int and amount > 0:
+          return True
+     else:
+          raise ValueError("Amount was not integer and positive (in pence)")
+
+def check_type(type):
+     type = type.lower()
+     if type!="income" and type!="expense":
+          raise ValueError("Type not known")
+     else:
+          return True
+
+def check_date(date):
+     Date.fromisoformat(date)
+     return True
+
+
