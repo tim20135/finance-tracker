@@ -3,6 +3,13 @@ from database import get_connection
 from datetime import date as Date
 
 def add_transaction(value, transaction_type, category_id, description, date):
+
+    check_amount(value)
+    transaction_type=check_type(transaction_type)
+    check_date(date)
+    if category_id!=None:
+        check_category(category_id)
+
     db=get_connection()
 
     try:
@@ -74,10 +81,27 @@ def check_type(type):
      if type!="income" and type!="expense":
           raise ValueError("Type not known")
      else:
-          return True
+          return type
 
 def check_date(date):
      Date.fromisoformat(date)
      return True
 
+def check_category(category):
+    db=get_connection()
+    try:
+        cursor=db.execute("""
+        SELECT id
+        FROM categories
+        WHERE id = ?
+        """,(category,))
+        line = cursor.fetchone()
+        if line!=None:
+            return True
+        else:
+            raise ValueError("Category does not exist")
+    finally:
+        db.close()
+
+    
 

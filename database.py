@@ -2,8 +2,8 @@ import sqlite3
 
 DATABASE_NAME = "finance.db"
 
-def get_connection():
-    connection = sqlite3.connect(DATABASE_NAME)
+def get_connection(dbName=DATABASE_NAME):
+    connection = sqlite3.connect(dbName)
     connection.execute("PRAGMA foreign_keys = ON")
     return connection
 
