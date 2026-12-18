@@ -1,8 +1,8 @@
 import sqlite3
-from database import get_connection
+from database import get_connection,DATABASE_NAME
 from datetime import date as Date
 
-def add_transaction(value, transaction_type, category_id, description, date):
+def add_transaction(value, transaction_type, category_id, description, date,dbName=DATABASE_NAME):
 
     check_amount(value)
     transaction_type=check_type(transaction_type)
@@ -10,7 +10,7 @@ def add_transaction(value, transaction_type, category_id, description, date):
     if category_id!=None:
         check_category(category_id)
 
-    db=get_connection()
+    db=get_connection(dbName)
 
     try:
         db.execute("""
@@ -28,8 +28,8 @@ def add_transaction(value, transaction_type, category_id, description, date):
     finally:
         db.close()
 
-def get_transactions():
-    db=get_connection()
+def get_transactions(dbName=DATABASE_NAME):
+    db=get_connection(dbName)
 
     try:
         cursor=db.execute("""
@@ -46,15 +46,14 @@ def get_transactions():
     finally:
         db.close()
 
-def delete_transaction(id_num):
-    db=get_connection()
+def delete_transaction(id_num,dbName=DATABASE_NAME):
+    db=get_connection(dbName)
 
     try:
         cursor=db.execute("""
         DELETE
         FROM transactions
-        WHERE id = (?)
-        VALUES (?)
+        WHERE id = ?
         """,(id_num,))
 
         db.commit()
@@ -87,8 +86,8 @@ def check_date(date):
      Date.fromisoformat(date)
      return True
 
-def check_category(category):
-    db=get_connection()
+def check_category(category,dbName=DATABASE_NAME):
+    db=get_connection(dbName)
     try:
         cursor=db.execute("""
         SELECT id

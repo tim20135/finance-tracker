@@ -1,7 +1,20 @@
 import unittest
-from transactions import check_amount,check_type,check_date
+from database import initialise_db,get_connection
+from transactions import check_amount,check_type,check_date,add_transaction
+from categories import add_category
 
 class TestTransactions(unittest.TestCase):
+
+    def setUp(self):
+        initialise_db("test_finance.db")
+        self.db = get_connection("test_finance.db")
+        self.db.execute("DELETE FROM transactions")
+        self.db.execute("DELETE FROM categories")
+        self.db.commit()
+        self.db.close()
+
+    def tearDown(self):
+        self.db.close()
 
     def test_amount_valid(self):
         self.assertTrue(check_amount(100))
@@ -39,6 +52,24 @@ class TestTransactions(unittest.TestCase):
         self.assertRaises(ValueError, check_date, "17-12-2026")
     def test_date_invalid4(self):
         self.assertRaises(ValueError, check_date, "not a date")
+
+    def test_add_valid(self):
+        db=get_connection("test_finance.db")
+        add_category("Food","test_finance.db")
+        cursor=db.execute("""
+                SELECT id 
+                FROM categories
+                WHERE name = "Food"
+                 """)
+        catID=cursor.fetchone()[0]
+        add_transaction(1500,"expense",catID,"Groceries","2026-12-18","test_finance.db")
+        cursor=db.execute("""
+        SELECT *
+        FROM transactions
+        WHERE description="Groceries"
+        """)
+        self.assertEqual(1,len(cursor.fetchall()))
+
 
 if __name__ == "__main__":
     unittest.main()

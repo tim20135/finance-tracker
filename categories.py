@@ -1,19 +1,21 @@
-from database import get_connection
+from database import get_connection,DATABASE_NAME
 import sqlite3
 
-def get_categories():
-    db = get_connection()
-    cursor=db.execute("""
-    SELECT id,name 
-    FROM categories
-    ORDER BY name
-    """)
-    categories= cursor.fetchall()
-    db.close()
+def get_categories(dbName=DATABASE_NAME):
+    db = get_connection(dbName)
+    try:
+      cursor=db.execute("""
+      SELECT id,name 
+      FROM categories
+      ORDER BY name
+      """)
+      categories= cursor.fetchall()
+    finally:
+      db.close()
     return categories
 
-def add_category(name):
-     db=get_connection()
+def add_category(name,dbName=DATABASE_NAME):
+     db=get_connection(dbName)
 
      try:
           db.execute("""

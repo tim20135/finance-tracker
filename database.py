@@ -7,8 +7,8 @@ def get_connection(dbName=DATABASE_NAME):
     connection.execute("PRAGMA foreign_keys = ON")
     return connection
 
-def initialise_db():
-    db =get_connection()
+def initialise_db(dbName=DATABASE_NAME):
+    db =get_connection(dbName)
 
     try:
         db.execute("""
