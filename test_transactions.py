@@ -1,6 +1,6 @@
 import unittest
 from database import initialise_db,get_connection
-from transactions import check_amount,check_type,check_date,add_transaction
+from transactions import check_amount,check_type,check_date,add_transaction,get_transactions,delete_transaction
 from categories import add_category
 
 class TestTransactions(unittest.TestCase):
@@ -11,7 +11,6 @@ class TestTransactions(unittest.TestCase):
         self.db.execute("DELETE FROM transactions")
         self.db.execute("DELETE FROM categories")
         self.db.commit()
-        self.db.close()
 
     def tearDown(self):
         self.db.close()
@@ -70,6 +69,39 @@ class TestTransactions(unittest.TestCase):
         """)
         self.assertEqual(1,len(cursor.fetchall()))
 
+    def test_add_invalid(self):
+        with self.assertRaises(ValueError):
+              add_transaction(1500,"expense",999,"Groceries","2026-12-18","test_finance.db")
+        cursor= self.db.execute("""
+        SELECT *
+        FROM transactions
+        """)
+        self.assertEqual(0,len(cursor.fetchall()))
+
+    def test_get_valid(self):
+         add_transaction(1000,"expense",None,"Groceries","2026-12-18","test_finance.db")
+         add_transaction(1000,"expense",None,"Transport","2026-12-18","test_finance.db")
+         transactions=get_transactions("test_finance.db")
+         self.assertEqual(2,len(transactions))
+         self.assertEqual("Groceries",transactions[0][4])
+         self.assertEqual("Transport",transactions[1][4])
+
+    def test_get_empty(self):
+         transactions=get_transactions("test_finance.db")
+         self.assertEqual(0,len(transactions))
+
+    def test_delete_valid(self):
+        add_transaction(1000,"expense",None,"Groceries","2026-12-18","test_finance.db")
+        self.assertTrue(delete_transaction(1,"test_finance.db"))
+        cursor =self.db.execute("""
+        SELECT *
+        FROM transactions
+        WHERE id = 1
+        """)
+        self.assertEqual(0,len(cursor.fetchall()))
+
+    def test_delete_invalid(self):
+         self.assertFalse(delete_transaction(999,"test_finance.db"))
 
 if __name__ == "__main__":
     unittest.main()

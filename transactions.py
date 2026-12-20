@@ -35,6 +35,7 @@ def get_transactions(dbName=DATABASE_NAME):
         cursor=db.execute("""
         SELECT * 
         FROM transactions
+        ORDER BY id
         """)
 
         transactions = cursor.fetchall()
