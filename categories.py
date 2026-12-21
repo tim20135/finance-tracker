@@ -15,10 +15,13 @@ def get_categories(dbName=DATABASE_NAME):
     return categories
 
 def add_category(name,dbName=DATABASE_NAME):
+     if len(name.strip())==0:
+        raise ValueError("Name is empty.")
+     
      db=get_connection(dbName)
 
      try:
-          db.execute("""
+          cursor=db.execute("""
           INSERT OR IGNORE INTO categories (name)
           VALUES (?)
           """,(name,))
@@ -28,3 +31,5 @@ def add_category(name,dbName=DATABASE_NAME):
         raise
      finally:
         db.close()
+
+     return cursor.rowcount==1

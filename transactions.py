@@ -8,7 +8,7 @@ def add_transaction(value, transaction_type, category_id, description, date,dbNa
     transaction_type=check_type(transaction_type)
     check_date(date)
     if category_id!=None:
-        check_category(category_id)
+        check_category(category_id,dbName)
 
     db=get_connection(dbName)
 
@@ -84,7 +84,12 @@ def check_type(type):
           return type
 
 def check_date(date):
-     Date.fromisoformat(date)
+     if not isinstance(date,str):
+        raise ValueError("String expected.")
+     try:
+        Date.fromisoformat(date)
+     except ValueError:
+        raise ValueError("Date is not in YYYY-MM-DD format.")
      return True
 
 def check_category(category,dbName=DATABASE_NAME):
