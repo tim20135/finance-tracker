@@ -4,6 +4,8 @@ from datetime import date as Date
 
 def add_transaction(value, transaction_type, category_id, description, date,dbName=DATABASE_NAME):
 
+    #ensures that field values are in the correct format
+    #if invalid these functions will raise ValueError
     check_amount(value)
     transaction_type=check_type(transaction_type)
     check_date(date)
@@ -32,10 +34,19 @@ def get_transactions(dbName=DATABASE_NAME):
     db=get_connection(dbName)
 
     try:
+        #returns fields verbatim except categories where id is replaced with name
         cursor=db.execute("""
-        SELECT * 
+        SELECT
+        transactions.id,
+        transactions.amount,
+        transactions.type,
+        categories.name,
+        transactions.description,
+        transactions.transaction_date
         FROM transactions
-        ORDER BY id
+        LEFT JOIN categories
+        ON transactions.category_id=categories.id
+        ORDER BY transactions.id
         """)
 
         transactions = cursor.fetchall()
@@ -59,6 +70,7 @@ def delete_transaction(id_num,dbName=DATABASE_NAME):
 
         db.commit()
 
+        #checks whether deletion was successful
         if cursor.rowcount ==1:
                 return True
         else:
@@ -84,6 +96,7 @@ def check_type(type):
           return type
 
 def check_date(date):
+     #checks date is in the right format using datetime library
      if not isinstance(date,str):
         raise ValueError("String expected.")
      try:
@@ -95,11 +108,13 @@ def check_date(date):
 def check_category(category,dbName=DATABASE_NAME):
     db=get_connection(dbName)
     try:
+        #check if category name exists in database
         cursor=db.execute("""
         SELECT id
         FROM categories
         WHERE id = ?
         """,(category,))
+        #checking if the search returns a record
         line = cursor.fetchone()
         if line!=None:
             return True

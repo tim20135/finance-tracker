@@ -21,6 +21,7 @@ def add_category(name,dbName=DATABASE_NAME):
      db=get_connection(dbName)
 
      try:
+          #checks if category doesn't already exist
           cursor=db.execute("""
           INSERT OR IGNORE INTO categories (name)
           VALUES (?)

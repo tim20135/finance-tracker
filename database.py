@@ -11,6 +11,7 @@ def initialise_db(dbName=DATABASE_NAME):
     db =get_connection(dbName)
 
     try:
+        #creates table if it doesnt already exist
         db.execute("""
         CREATE TABLE IF NOT EXISTS categories (
         id INTEGER PRIMARY KEY,
@@ -18,6 +19,7 @@ def initialise_db(dbName=DATABASE_NAME):
         )
         """)
 
+        #amount must be positive, type must be income or expense, date must be filled
         db.execute("""
         CREATE TABLE IF NOT EXISTS transactions (
         id INTEGER PRIMARY KEY,
