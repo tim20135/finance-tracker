@@ -24,6 +24,7 @@ def add_transaction(value, transaction_type, category_id, description, date,dbNa
         """,(value, transaction_type, category_id, description, date))
         db.commit()
 
+    #rollback any changes if insertion fails
     except sqlite3.Error:
         db.rollback()
         raise
@@ -34,7 +35,7 @@ def get_transactions(dbName=DATABASE_NAME):
     db=get_connection(dbName)
 
     try:
-        #returns fields verbatim except categories where id is replaced with name
+        #returns fields verbatim as a tuple, except categories where id is replaced with name
         cursor=db.execute("""
         SELECT
         transactions.id,

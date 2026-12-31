@@ -33,4 +33,5 @@ def add_category(name,dbName=DATABASE_NAME):
      finally:
         db.close()
 
+     #returns True if insertion was successful
      return cursor.rowcount==1

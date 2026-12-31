@@ -5,3 +5,4 @@ __pycache__/
 # SQLite database
 finance.db
 
+test_cli.py
