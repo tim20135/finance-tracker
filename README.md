@@ -21,14 +21,16 @@ unittest.mock – Simulating database functions and simulating user input during
 ## Project Structure
 finance_tracker/
 │
-├── main.py                 # UI and main application loop
-├── database.py             # Database initialisation and connections
-├── transactions.py         # Fetching, adding and removing transactions
-├── categories.py           # Adding and fetching categories
-├── reports.py              # Financial calculations and summaries
+├── main.py                 # UI and application logic
+├── database.py             # SQLite database initialisation and connections
+├── transactions.py         # Adding, removing and fetching transactions
+├── categories.py           # Fetching and creating categories
+├── reports.py              # Calculate balance, income and expenses
 │
-├── finance.db              # SQLite database (generated locally)
-└── README.md               # Project documentation
+├── .gitignore              # Files excluded from Git
+├── README.md               # Project documentation
+│
+└── finance.db              # Local SQLite database (generated automatically)
 
 ## Installation
 1. git clone https://github.com/tim20135/finance-tracker.git
