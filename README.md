@@ -19,6 +19,7 @@ unittest – Unit and integration testing.
 unittest.mock – Simulating database functions and simulating user input during UI unit testing.
 
 ## Project Structure
+```text
 finance_tracker/
 │
 ├── main.py                 # UI and application logic
@@ -31,6 +32,7 @@ finance_tracker/
 ├── README.md               # Project documentation
 │
 └── finance.db              # Local SQLite database (generated automatically)
+```
 
 ## Installation
 1. git clone https://github.com/tim20135/finance-tracker.git
